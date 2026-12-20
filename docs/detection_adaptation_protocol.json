@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-07",
+  "seed": 20261208,
+  "stage": "detection_and_enrollment_adaptation",
+  "prior_generalization_signature": "14daa815302702621dd8e29011a57d22766dc62cecba7cb0ebcdb7a4472370a6",
+  "development_pool": "500 reserved CelebA validation identities minus all previously used validation identities",
+  "tuning_identities": 20,
+  "tuning_photos_per_identity": 3,
+  "confirmation_identities": 50,
+  "confirmation_employees": 30,
+  "confirmation_outsiders": 20,
+  "photos_per_confirmation_identity": 15,
+  "shots": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "profiles": {
+    "legacy640": {
+      "scales": [
+        640
+      ],
+      "padding": 0,
+      "selection": "exactly one face"
+    },
+    "scale320": {
+      "scales": [
+        320
+      ],
+      "padding": 0,
+      "selection": "exactly one face"
+    },
+    "pad640": {
+      "scales": [
+        640
+      ],
+      "padding": 0.25,
+      "selection": "exactly one face"
+    },
+    "multi_target": {
+      "scales": [
+        160,
+        320,
+        640
+      ],
+      "padding": 0.25,
+      "selection": "merge cross-scale candidates; minimum clipped area 0.10; clipped/raw box overlap >=0.6; rank by area times centre proximity; reject near-equal disjoint dominant candidates (ratio >=0.8)"
+    }
+  },
+  "input_contract": "Explicit frame vs face_crop. Frame delegates unchanged legacy640 for every candidate; only known face_crop inputs use adaptation.",
+  "selection": "On tuning identities only: macro target success IoU>=0.3 across tight, masked, decoy; then fewer wrong targets; then fewer forwards; then profile order. No recognition scores or MFR2 results choose profile.",
+  "geometry_labels": "Source HOG/dlib68 pseudo boxes and known transforms, with visual audit; not full human ground-truth face annotation.",
+  "conditions": [
+    "raw",
+    "tight",
+    "masked",
+    "decoy"
+  ],
+  "confirmation_conditions": [
+    "raw",
+    "tight",
+    "masked"
+  ],
+  "registration": "Raw probes use raw unmasked gallery; tight/masked use tight unmasked gallery. Nested first 1/3/5/10 planned images, never replace failed templates.",
+  "fixed_cosine_threshold": 0.28562491984807653,
+  "weights_frozen": true,
+  "mfr2": "Same 30 gallery /157 probes, one-shot, regression only after profile locked. Already observed, not a new sealed test.",
+  "acceptance": "All failures retained; selected profile frozen before confirmation/MFR2; audit hashes, coordinate recovery and target selection; no model/threshold tuning."
+}

@@ -1,0 +1,7 @@
+{
+  "data": "Replay the historical upper_face E0 and E1 split, scores and cutoffs. Reject processing failures. No new blind samples.",
+  "E4": "Both E0 and E1 must pass and name the same employee. Also measure E0 plus agreement alone.",
+  "E5": "For each employee combine w * E0 + (1-w) * E1 before ranking. Cutoff is next float above maximum calibration outsider score across both views, separately per weight.",
+  "weights": {"E5": 0.5, "E5_full25": 0.25, "E5_full75": 0.75},
+  "priority": "Compare random masked outsider false accepts per processed probe first, then staff correct per attempt and wrong identity accepts. Report hard, repeat and tight separately. Sensitivity weights are not for selection."
+}

@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baseline复盘与冻结ArcFace接入计划</title><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#e9edf1;color:#16212b;font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65}main{max-width:900px;margin:auto}.page{background:white;padding:48px 58px 40px;margin:24px 0;position:relative;min-height:1120px}.eyebrow{font-size:11px;letter-spacing:.08em;color:#5c6b78;margin-bottom:16px}h1{font-size:27px;line-height:1.35;color:#000;margin:0 0 20px;font-weight:650}h2{font-size:17px;line-height:1.4;color:#000;margin:23px 0 9px}p{margin:0 0 12px;text-align:justify}.lead{font-size:17px;line-height:1.7;font-weight:550}table{width:100%;border-collapse:collapse;margin:12px 0 10px;table-layout:fixed;font-size:12px;line-height:1.5}th,td{border:1px solid #d9d9d9;padding:9px 10px;vertical-align:middle;overflow-wrap:anywhere}th{background:#e7eff6;text-align:left;color:#000}tbody tr:nth-child(even){background:#f7f9fb}td:first-child{font-weight:550}code{font-family:"SFMono-Regular",Menlo,monospace;font-size:.86em;overflow-wrap:anywhere}a{color:#215a88;text-decoration:underline}.caption,.small{font-size:11px;color:#4a5966;line-height:1.65}.formula{text-align:center;font-family:Georgia,"PingFang SC",serif;font-size:17px;line-height:1.8;margin:13px 0}.signature{font-family:Menlo,monospace;font-size:10px;word-break:break-all;color:#405262}.folio{font-size:10px;color:#697887;margin-top:26px;border-top:1px solid #e1e6eb;padding-top:10px}.refs{font-size:11px;line-height:1.65;padding-left:20px}.refs li{margin:0 0 9px}nav{background:#fff;padding:12px 22px;position:sticky;top:0;z-index:2;display:flex;gap:18px;justify-content:center;font-size:12px;box-shadow:0 2px 5px #0001}nav a{text-decoration:none}.print{cursor:pointer;border:1px solid #c9d3dd;background:#f8fafc;padding:2px 10px;border-radius:3px} @media(max-width:700px){.page{padding:26px 22px;min-height:0;margin:12px 0}body{font-size:14px}h1{font-size:24px}table{font-size:11px}th,td{padding:6px}nav{position:static;flex-wrap:wrap;gap:8px}}@page{size:A4;margin:16mm 17mm} @media print{body{background:white;font-size:10pt;line-height:1.62}main{max-width:none}.page{padding:0;margin:0;min-height:0;break-after:page}.page:last-child{break-after:auto}nav{display:none}h1{font-size:20pt;margin-bottom:14px}h2{font-size:12pt;margin-top:17px;margin-bottom:7px}.eyebrow{font-size:8pt;margin-bottom:11px}.lead{font-size:12pt}table{font-size:8.7pt;line-height:1.45;margin-top:9px}th,td{padding:7px 8px}p{margin-bottom:9px}.caption,.small,.refs{font-size:8pt}.folio{font-size:7.5pt;margin-top:19px}thead{display:table-header-group}tr{break-inside:avoid}h1,h2{break-after:avoid}p{orphans:2;widows:2}a{color:#215a88}.formula{font-size:12pt;margin:10px 0}.signature{font-size:7.4pt}}
+</style></head><body><nav><a href="#s1">结果</a><a href="#s2">不足与原因</a><a href="#s4">实验设计</a><a href="#s5">实现方法</a><a href="#s6">目标与验收</a><button class="print" onclick="window.print()">打印或保存PDF</button></nav><main><section class="page" id="s1"><div class="eyebrow">MUFR 研究推进文档 · 01 / 07</div><h1>Baseline 复盘与冻结 ArcFace 接入计划</h1>
+<p class="lead">下一步先接入冻结的 ArcFace 系人脸模型，分别检验检测、对齐与识别流程的改进，再决定是否微调。当前 baseline 已建立可复现参照，但还不能满足可靠门禁识别的要求。</p>
+<p>本文说明现有方法的不足、证据及原因假设，并给出下一阶段的实验设计、实现方法、交付与验收标准。ArcFace 尚未接入或实测；文中的工程目标不代表已取得的性能。</p>
+<h2>已完成的实验</h2>
+<p>现有入口为 <code>run_baseline.py</code>：HOG 检测 → dlib 五点对齐 → 128维预训练特征 → 对全部注册模板计算欧氏距离 → 最近邻身份及阈值决策。未训练或更新识别网络。</p>
+<table><thead><tr><th>GT 测试条件</th><th>员工通过</th><th>正确身份接受</th><th>外部误接受</th><th>处理成功</th></tr></thead><tbody><tr><td>无口罩</td><td>150/150<br>100.0%</td><td>150/150<br>100.0%</td><td>66/300<br>22.0%</td><td>450/450<br>100.0%</td></tr><tr><td>戴口罩<br>固定原框</td><td>84/150<br>56.0%</td><td>79/150<br>52.7%</td><td>62/300<br>20.7%</td><td>450/450<br>100.0%</td></tr><tr><td>戴口罩<br>重新检测</td><td>40/150<br>26.7%</td><td>38/150<br>25.3%</td><td>13/300<br>4.3%</td><td>169/450<br>37.6%</td></tr></tbody></table>
+<p class="caption">来源：本项目 metrics.json 与 predictions.csv。三组共用阈值 0.503915；检测或编码失败计为拒绝，仍保留在端到端分母中。</p>
+<h2>数据用途与指标含义</h2>
+<p><strong>CelebA 用于验证选阈值，GT 用于测试。</strong>两者分别建立注册库，各有300张无口罩注册图、150张员工探测图和300张外部人员探测图。GT 员工为 s01–s30，照片01–10注册、11–15测试；s31–s50全部测试。CelebA 固定选取50个验证身份，并额外保留500个验证身份供后续训练时排除。</p>
+<p>员工通过表示“允许进入”；正确身份接受还要求认对具体员工。外部误接受率是外部人员获准进入的比例。处理成功率包含检测与编码成功；本次 GT 重新检测条件下的失败均为未检出人脸。注册只保存特征，不等于训练。</p>
+<p><strong>阅读顺序：</strong>第2–3页分析不足；第4页固定公平对比方案；第5页说明接入方法；第6页列出目标与里程碑；第7页给出交付、决策和来源。</p>
+<div class="folio">Masked Unmasked Face Recognition · 2026年12月6日</div></section><section class="page" id="s2"><div class="eyebrow">MUFR 研究推进文档 · 02 / 07</div><h1>主要不足与原因分析</h1>
+<h2>一 戴口罩后检测成为明显瓶颈</h2>
+<p><strong>已观察：</strong>重新检测时，450张GT探测图中281张未检出人脸。其中员工失败93/150，外部人员失败188/300。固定原框的通过率为56.0%，重新检测后为26.7%。</p>
+<p><strong>原因判断：</strong>下半脸被覆盖后，HOG 检测器使用的外观与梯度信息发生改变，可能难以维持原有响应。现有“只接受恰好一张脸”的规则也会影响一般场景，但本次GT失败记录全部是 <code>no_face</code>，不能把多脸处理当作这次下降的原因。</p>
+<p><strong>要验证：</strong>在完全相同的戴口罩像素上比较 HOG 与 SCRFD，记录漏检、额外人脸、框偏移及耗时。固定注册图和口罩生成结果，不能换输入后把提升都归于检测器。</p>
+<h2>二 遮挡下的识别与对齐仍不够稳健</h2>
+<p><strong>已观察：</strong>即使直接给出原始人脸框，员工也只有84人次通过，其中79人次身份正确；另有66人次未达到阈值。外部人员则有62人次被错误接受。</p>
+<p><strong>原因假设：</strong>遮挡会改变特征，戴口罩后重新估计的关键点也可能偏移。匹配距离分布及对齐均可能受影响。目前没有测量关键点误差，不能断言全部损失来自特征网络。</p>
+<p><strong>关键纠正：</strong>“固定原框”只固定位置，仍在戴口罩图上重新估计对齐关键点。因此它是“已知位置下的识别流程”实验，并非严格隔离网络权重的实验。下一阶段还要保存对齐图和变换矩阵。</p>
+<h2>三 阈值没有可靠地跨数据集迁移</h2>
+<p><strong>已观察：</strong>阈值只在 CelebA 的戴口罩重新检测条件上选择。130张成功编码的验证外部图中接受1张，经验误接受率0.77%；相同阈值在GT戴口罩重新检测条件上为13/300＝4.33%。无口罩GT误接受率甚至为22.0%。</p>
+<p><strong>原因假设：</strong>两个数据集的姿态、图像尺度、质量及身份组成不同；检测成功的验证样本本身也有选择偏差。最近邻从300个模板中取极值，使阈值依赖注册库规模。只有20个外部身份和130个成功样本，也使尾部分位数不稳定。</p>
+<p><strong>要验证：</strong>展示两域的同身份及外部匹配分数分布，按身份重采样估计不确定性。保持GT阈值外推测试，不根据GT的已知标签重新选阈值。</p>
+<div class="folio">Masked Unmasked Face Recognition · 2026年12月6日</div></section><section class="page" id="s3"><div class="eyebrow">MUFR 研究推进文档 · 03 / 07</div><h1>数据与评估方面的限制</h1>
+<h2>四 较低误接受率被处理失败掩盖</h2>
+<p>重新检测条件下，端到端外部误接受率为13/300＝4.3%，但成功处理的外部图仅112张，其中13张被接受，条件误接受率为<strong>11.6%</strong>。不能把检测失败造成的拒绝解释为更好的身份区分。后续必须同时报告全分母指标、成功子集指标，以及员工和外部人员各自的覆盖率。</p>
+<h2>五 合成口罩及受控输入与现实仍有差距</h2>
+<p>当前只用基于下颌和鼻部关键点的实色多边形，共三种颜色；没有真实纹理、褶皱、边缘、佩戴高度变化。原图关键点可用于合成口罩，但真实门禁没有对应原图。“固定原框”属于已知位置的诊断条件，不是部署方式。后续应另做未见口罩样式及真实口罩数据测试；此次ArcFace主对比先不改变口罩生成规则。</p>
+<h2>六 数据规模与统计解释有限</h2>
+<p>GT测试虽有450张探测图，但只有30个员工、20个外部身份；同一人的照片并不独立。300张外部图中一次误接受即约0.33个百分点，无法支持可信的0.1%误接受率结论。现有Wilson区间只是按照片计算的描述性区间，不能替代按身份聚类重采样。</p>
+<p>现有ROC与离散EER只针对成功探测图的“是否属于注册库”评分，<strong>不是</strong>标准成对人脸验证，也不是完整开放集识别的全部指标。后续增加正确身份接受和误认员工统计，避免把“放行但认错员工”算作身份识别成功。</p>
+<h2>七 预训练重叠与重复使用测试集</h2>
+<p>CelebA与公开预训练数据可能存在身份重叠；独立划分本项目数据不能证明与预训练身份完全无交集，GT也不能在未经核查时宣称绝对干净。我们已查看GT结果并据此规划方法，后续GT比较应表述为持续使用的开发基准；最终泛化结论需要另一个事先封存的测试集。</p>
+<h2>八 实现和可视化仍需补充</h2>
+<p>当前预处理同时负责检测、口罩生成和dlib编码；匹配接口固定为欧氏距离，不能原样套用ArcFace余弦分数。缓存按整条运行签名失效，修改报告输出逻辑也可能触发重新提取特征。已有12组原图与合成口罩预览，但没有注册库总览、关键点对齐图、分数分布和运行耗时报告。</p>
+<p>多模板最近邻匹配简单且可审计，但容易受单张异常注册照片影响。原型均值或质量加权属于后续单独消融，本轮先保持每人10张模板及最近模板规则，避免同时改变匹配策略。</p>
+<div class="folio">Masked Unmasked Face Recognition · 2026年12月6日</div></section><section class="page" id="s4"><div class="eyebrow">MUFR 研究推进文档 · 04 / 07</div><h1>ArcFace 的实验设计</h1>
+<p class="lead">冻结表示权重完全不更新。只进行检测、对齐、前向推理、注册和验证集校准；不训练分类头，也不计算训练用的ArcFace损失。</p>
+<h2>模型与执行环境</h2>
+<p>候选为InsightFace <code>buffalo_l</code>包中的ResNet50@WebFace600K识别ONNX，以及SCRFD-10GF检测ONNX。它们的组成及研究使用范围见官方模型表[R1]。这是一项明确选型，不依赖默认模型包。首轮显式使用CPU执行提供器；CoreML加速另作性能验证，不混入精度基线。</p>
+<h2>对照矩阵</h2>
+<table><thead><tr><th>实验</th><th>检测框</th><th>识别及对齐</th><th>用途</th></tr></thead><tbody><tr><td>R0 历史参照</td><td>HOG</td><td>现有dlib五点流程</td><td>保留当前三组结果</td></tr><tr><td>C00</td><td>HOG</td><td>dlib68关键点＋dlib原生对齐识别</td><td>受控对照的新参照</td></tr><tr><td>C01</td><td>HOG</td><td>同源68点转标准五点＋ArcFace对齐识别</td><td>比较识别及原生对齐流程</td></tr><tr><td>C10</td><td>SCRFD</td><td>dlib68关键点＋dlib原生对齐识别</td><td>检测框变化的影响</td></tr><tr><td>C11</td><td>SCRFD</td><td>同源68点转标准五点＋ArcFace对齐识别</td><td>完成两种检测×两种识别对照</td></tr><tr><td>N1 完整新流程</td><td>SCRFD</td><td>SCRFD原生五点＋ArcFace</td><td>实际接入效果与效率</td></tr></tbody></table>
+<p class="caption">C系列在相同框上共用关键点来源。模型所需的对齐模板不同，因此C00与C01比较的是“识别及原生对齐流程”，不能声称只比较网络权重。N1不是单一因素消融。</p>
+<h2>必须保持一致的条件</h2>
+<p>读取并校验已经生成的manifest及500个验证身份名单，不重新抽样。先把同一套合成口罩像素、来源编号和哈希固化，避免新检测器改变口罩形状。原图只供生成口罩和受控框定位；识别端关键点必须从实际输入像素估计。</p>
+<p>受控对比固定共同可用的注册模板，并报告每身份模板数；完整流程另报各自注册成功率。全部探测图保留在主结果分母中，任何共同成功子集分析只作补充。每条流程在同一验证协议下独立校准自己的分数阈值，再将该阈值复用于该流程的三种探测条件；不能跨模型复用0.503915。</p>
+<div class="folio">Masked Unmasked Face Recognition · 2026年12月6日</div></section><section class="page" id="s5"><div class="eyebrow">MUFR 研究推进文档 · 05 / 07</div><h1>接入方法与代码边界</h1>
+<h2>一 先冻结输入和模型</h2>
+<p>保存口罩图片及SHA256、原始框、生成失败原因；原图HOG失败的样本单列为“无法生成口罩”，不伪装成新检测器的失败。为模型记录下载来源、文件名、模型哈希、输入输出形状、版本和提供器。建立独立ArcFace环境并锁定依赖，保留现有dlib环境及结果。</p>
+<h2>二 正确处理关键点和输入张量</h2>
+<p><strong>不能把dlib的五个点直接交给ArcFace。</strong>dlib五点包含眼部点和鼻点，缺少嘴角；ArcFace标准五点为双眼中心、鼻尖、双嘴角。受控实验从dlib68点提取：眼点36–41和42–47分别取均值，鼻尖30，嘴角48和54；按图像左右及官方模板顺序核对。N1使用SCRFD返回的标准五点。</p>
+<p>通过相似变换生成ArcFace所需的112×112输入，保存裁剪图和变换矩阵。当前官方适配器按模型读取输入形状，并处理通道与归一化[R2][R3]；具体权重如已内置归一化，就不能再做一次。以加载到的图及适配器为准，检查RGB/BGR转换，避免双重换色。输出预期为512维，但以实际模型图为准，检查非有限值和零范数。</p>
+<h2>三 特征与匹配</h2>
+<div class="formula">z = f(x) / ‖f(x)‖₂<br>s(q) = max<sub>i∈注册模板</sub> z(q)ᵀz(i)<br>接受条件　s(q) ≥ τ</div>
+<p>向量L2归一化后，以最大余弦相似度匹配；注册和探测使用同一模型。分数越大越相似，与现有dlib距离方向相反。接口统一输出“越大越相似”的score，dlib可用负距离适配。阈值取不超过目标经验误接受次数的最低可接受相似度，显式处理并列分数、失败样本和零有效样本。</p>
+<h2>四 最小必要代码调整</h2>
+<table><thead><tr><th>文件或模块</th><th>计划修改</th></tr></thead><tbody><tr><td>data.py</td><td>复用清单；增加读取既有清单及哈希验证</td></tr><tr><td>preprocess.py</td><td>分离mask生成、检测和关键点估计；保留原默认行为</td></tr><tr><td>arcface.py 新增</td><td>ONNX加载、模型约定检查、对齐、冻结推理及归一化</td></tr><tr><td>baseline.py / evaluate.py</td><td>适配分数方向，保留旧指标；增加身份级统计</td></tr><tr><td>run_arcface.py 新增</td><td>模型和实验配置、独立缓存、统一结果导出</td></tr></tbody></table>
+<p class="caption">以上为拟实施边界，本次文档任务没有修改识别代码或安装ArcFace。执行时固定依赖和官方源码快照，不无条件升级到最新默认配置。</p>
+<div class="folio">Masked Unmasked Face Recognition · 2026年12月6日</div></section><section class="page" id="s6"><div class="eyebrow">MUFR 研究推进文档 · 06 / 07</div><h1>目标 里程碑与验收</h1>
+<h2>预期结果与工程目标</h2>
+<p>ArcFace通过角度间隔学习区分身份的特征[R4]，因此值得检验其对本项目的迁移能力；这不等于它已对口罩鲁棒。SCRFD可能提高覆盖率，但仍需实测。改善特征分离也不自动解决跨数据集阈值校准。</p>
+<table><thead><tr><th>维度</th><th>当前GT参照</th><th>下一阶段目标或判据</th></tr></thead><tbody><tr><td>完整流程覆盖</td><td>37.6%</td><td>工程目标≥90%；同时分别报告员工及外部覆盖</td></tr><tr><td>正确身份接受</td><td>完整流程25.3%</td><td>工程目标≥60%；同时检查外部误接受</td></tr><tr><td>外部误接受</td><td>全分母4.3%<br>成功子集11.6%</td><td>改善正确接受的同时，两种误接受口径均不恶化</td></tr><tr><td>受控识别流程</td><td>固定框正确接受52.7%</td><td>主判据为优于重新建立的C00；原52.7%仅作参照</td></tr><tr><td>阈值迁移</td><td>验证≤1%，GT未达到</td><td>目标为更小差距；不保证GT也≤1%</td></tr><tr><td>工程质量</td><td>已有可复现dlib结果</td><td>输入可追溯、权重无变化、重复推理一致、逐图可审计</td></tr></tbody></table>
+<p class="caption">90%和60%是用于安排优先级的暂定工程目标，不是文献支持的准确率预测。每个员工探测样本约0.67个百分点；小幅波动应结合按身份重采样区间判断。未达目标仍需交付完整结果和失败解释。</p>
+<h2>实施顺序与完成条件</h2>
+<table><thead><tr><th>阶段及预计投入</th><th>工作</th><th>通过条件</th></tr></thead><tbody><tr><td>M0 约半天</td><td>冻结输入；核验权重与依赖</td><td>可离线加载；哈希及模型约定完整</td></tr><tr><td>M1 约一天</td><td>适配器及小样本验证</td><td>原图与mask对齐预览正常；向量有效；无权重更新</td></tr><tr><td>M2 约一天</td><td>C系列及N1全量对照</td><td>所有图有结果或失败原因；阈值只由验证集产生</td></tr><tr><td>M3 约半天至一天</td><td>误差分析及结果报告</td><td>图表、身份级区间、耗时、复现检查齐备</td></tr></tbody></table>
+<p>合计约3–4个工作日是实施估计，下载、依赖兼容和模型可用性可能改变耗时。若资源受限，先完成C00、C01和N1，保留其他格为后续消融；任何同时改变多个环节的结果都按整条流程解释。</p>
+<h2>必要验证</h2>
+<p>检查关键点次序、颜色通道、归一化及score方向；用已知同图测试对齐输入一致性及余弦分数接近1。检查模型文件运行前后哈希不变，探测图不进入注册库，GT标签不参与阈值选择。单独测试分数并列、无脸、多脸、编码失败、部分注册失败及零模板身份。</p>
+<div class="folio">Masked Unmasked Face Recognition · 2026年12月6日</div></section><section class="page" id="s7"><div class="eyebrow">MUFR 研究推进文档 · 07 / 07</div><h1>交付与后续决策</h1>
+<h2>计划交付的可审计结果</h2>
+<p>为每个实验保存配置、输入与模型哈希、有效注册模板清单、逐图框与关键点、score、预测身份、阈值和最终决策。新增注册图总览、原图与mask及对齐图对照、失败案例、验证与GT分数分布、成员判别ROC曲线、覆盖率与通过率对照；记录冷启动和预热后的单图耗时及硬件信息。</p>
+<p>主报告保留全部探测图。共同成功子集报告用于理解识别差异，必须同时给出子集规模，不能替代主结果。以身份为重采样单位分别抽取员工和外部身份，再保留相应照片做成对比较；固定阈值的区间只描述当前阈值下测试不确定性，阈值本身的稳定性需另在验证身份上重采样。</p>
+<h2>结果决定第三步做什么</h2>
+<table><thead><tr><th>观察结果</th><th>后续动作</th></tr></thead><tbody><tr><td>覆盖率明显提高，受控识别仍差</td><td>考虑口罩增强或局部微调；保持新增独立测试集</td></tr><tr><td>受控识别提高，完整流程仍差</td><td>优先处理检测、关键点和输入质量</td></tr><tr><td>ROC较好，固定阈值误接受仍高</td><td>优先改善独立验证数据代表性和校准；不在GT反调阈值</td></tr><tr><td>通过率提高但误接受也提高</td><td>判定为权衡变化，不能直接宣称方法更好</td></tr><tr><td>没有超过dlib</td><td>检查模型约定及样例；确认无实现错误后如实报告负结果</td></tr></tbody></table>
+<h2>依据与可追溯来源</h2>
+<p class="small">项目证据：<code>results/dlib_baseline/metrics.json</code>、<code>predictions.csv</code>、<code>config.json</code>、<code>manifest.csv</code>；实现：<code>run_baseline.py</code>和<code>mufr/{data,preprocess,baseline,evaluate}.py</code>。本次核验以以下运行签名为准：</p>
+<p class="signature">1c06ec79231e5ac1c6baada066054ce34bf7dee9688c5b2f86fdbe3a4c618779</p>
+<ol class="refs">
+<li id="r1">[R1] InsightFace 官方 Model Zoo：候选模型包组成、预训练权重研究使用条件。<br><a href="https://github.com/deepinsight/insightface/blob/master/python-package/docs/model_zoo.md">官方模型说明</a>。代码许可与权重许可分别适用；研究权重不等于可直接商用。</li>
+<li id="r2">[R2] 官方 ArcFace ONNX 适配器：输入形状、归一化、通道处理和特征推理。<br><a href="https://github.com/deepinsight/insightface/blob/master/python-package/insightface/model_zoo/arcface_onnx.py">arcface_onnx.py</a></li>
+<li id="r3">[R3] 官方人脸对齐实现：标准五点及相似变换。<br><a href="https://github.com/deepinsight/insightface/blob/master/python-package/insightface/utils/face_align.py">face_align.py</a></li>
+<li id="r4">[R4] Deng 等，ArcFace，CVPR 2019。讨论角度间隔特征学习；不提供本项目性能保证。<br><a href="https://arxiv.org/abs/1801.07698">论文及其扩展版本</a></li>
+</ol>
+<p class="small">在线资料核验日期：2026年12月6日。实施时还需固定实际下载权重、依赖版本和官方源码提交，防止master分支变化。</p>
+<div class="folio">Masked Unmasked Face Recognition · 2026年12月6日</div></section></main></body></html>

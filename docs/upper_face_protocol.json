@@ -1,0 +1,9 @@
+{
+ "data": "Historical 90-person incremental split, same valid templates and probe failures, masked and tight separately. No new blind data. Use only original calibration outsiders to set thresholds.",
+ "E0": "Original full ArcFace Top-3 strict global_max. Also replay hybrid_tail as reference.",
+ "E1": "Same alignment, rows 64:112 set to RGB 127 before frozen ArcFace on both enrollment and probes.",
+ "E2": "Independent eye band rows 24:64 columns 8:104, grayscale CLAHE, equal-energy HOG and spatial uniform LBP, cosine Top-3. No training.",
+ "E3": "E0 and E2 both pass their strict cutoffs and agree on employee. Additionally report E0 plus agreement only as diagnostic.",
+ "threshold": "E1 and E2 use next float above max successful calibration outsider score across both views. E0 and E3 reuse frozen full cutoff. Rank by mean of three best templates per employee. No tuning on test.",
+ "priority": "Random masked outsider conditional FAR first, then separate hard/tight/repeat groups, wrong employee accepts and correct staff including failures. Show paired changed decisions, two known errors and processing coverage. No guarantees from zero events."
+}

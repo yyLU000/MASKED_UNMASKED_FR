@@ -1,0 +1,16 @@
+data/
+models/
+*.h5
+.DS_Store
+desktop.ini
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.venv-arcface/
+results/
+
+# Local PowerPoint rendering and chart staging
+/.chart-data-*/
+/output/.talk/
+/archive/presentations/presentation-build.zip
+~$*.pptx

@@ -1,0 +1,11 @@
+{
+  "seed": 20261216,
+  "development": "Two observed 50-ID CelebA cohorts, separate galleries. Use worst conditional FAR across all six cohort/view combinations.",
+  "confirmation": "Shuffle remaining reserved IDs with >=15 images, first 50. Same 30 staff x 10 unmasked enrollment + 5 probes, 20 outsiders x 15. No replacements. Evaluate all frozen variants once.",
+  "methods": ["max","centroid","top3","top5","vote3","nearest3","weighted"],
+  "pose": "Signed nose projection onto eye axis relative to midpoint divided by interocular distance. Bins +/-0.15, not degrees. Compare mean of three nearest poses and normalized weighted centroid (Gaussian width 0.20, floor 0.10). Invalid pose falls back to centroid. Insufficient templates for K excludes that identity.",
+  "margins": [0,0.03,0.06],
+  "far": 0.01,
+  "selection": "Per method and margin choose least strict nonnegative threshold allowing <=1% processed outsider FAR in each dev group, using all processed outsiders including margin rejects. Require >=75% masked correct pooled and >=90% pooled raw and tight separately. Prefer lowest worst FAR, then fewer wrong employee accepts, then highest masked correct, then listed order. Freeze before fresh scoring. Keep previous max threshold as reference. No retuning.",
+  "acceptance": "Report all three conditional FARs, wrong employee IDs and correct rates including failures. Strict 0.1% exploratory only. No real-mask generalization claim."
+}

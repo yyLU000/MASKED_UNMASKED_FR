@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-08",
+  "seed": 20261209,
+  "shots": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "conditions": [
+    "raw",
+    "tight",
+    "masked"
+  ],
+  "target_successful_outsider_far": 0.01,
+  "old_threshold": 0.28562491984807653,
+  "calibration": "Previously observed 50 CelebA adaptation confirmation identities only; all N2 scores reused, failures retained.",
+  "fresh_confirmation": "50 other reserved CelebA identities, excluding old validation 50 and adaptation 70; 30 employees and 20 outsiders, 15 photos each; first 10 employee images are nested enrollment, next 5 probes; all outsider images are probes.",
+  "threshold_rule": "Per shot count, for every condition find the lowest representable threshold strictly above the first disallowed descending successful outsider score; take maximum across conditions. Inclusive score >= threshold; tied scores cannot exceed target. Missing/failed outsider scores do not calibrate but stay in end-to-end metrics. Require successful outsiders in every condition.",
+  "selection_rule": "Highest masked correct-identity acceptance, then mean raw/tight correct-identity acceptance, then fewer planned templates, then higher threshold. Threshold and shot count chosen on calibration only.",
+  "confirmation_cases": [
+    "original: 10 shots and old threshold",
+    "shot_only: selected shots and old threshold",
+    "calibrated: selected shots and selected threshold"
+  ],
+  "selection_lock": "Persist operating_point.json before fresh confirmation inference; confirmation never changes selection.",
+  "frozen": "Detector profile multi_target, detector and ArcFace weights and alignment code unchanged. Explicit frame delegates legacy640.",
+  "uncertainty": "Report successful-outsider and all-outsider FAR, Wilson intervals as descriptive binomial intervals plus identity-cluster bootstrap conditional on fixed gallery; no population FAR guarantee from empirical 1%.",
+  "mfr2": "Already observed regression set; inspect five old employee rejections only, never calibrate on it. No new real-world sealed test is claimed.",
+  "acceptance": "Development constraint must hold for every condition; independently report whether fresh confirmation meets empirical 1% each condition. If not, report failure without retuning on confirmation."
+}

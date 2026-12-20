@@ -1,0 +1,12 @@
+{
+  "seed": 20261217,
+  "gallery": "Frozen pose_matching 30 employees, planned 10 photos per employee, tight for both evaluated views, raw for mining.",
+  "sampling": "Uniform shuffled CelebA identities with >=4 files outside all 500 reserved and 250 holdout. Exclude all sampled IDs from future training. No replacement for failures.",
+  "random": 3200,
+  "tight_control": 320,
+  "mining": 500,
+  "hard": 50,
+  "screen": "Rank successful raw first photos by frozen Top-3 identity score, ties by numeric ID. Freeze top 50 before testing the other 3 photos each as surgical masked and tight.",
+  "baseline": "Original joint_calibration max",
+  "primary": "Frozen pose_matching Top-3, no margin. Random surgical masked conditional FAR <=1% stage goal. Explore <=0.1% with exact one-sided 95% upper limit, one photo per identity conditional on this gallery. Report raw counts, coverage, all-probe FAR, and identity-level any-hit separately for stress tests. No pooling or tuning."
+}

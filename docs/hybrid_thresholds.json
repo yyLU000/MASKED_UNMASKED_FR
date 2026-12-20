@@ -1,0 +1,12 @@
+{
+  "data": "Historical incremental split and frozen Top-3. No new blind test. Calibration only uses cal outsider identities, collapsing all their views and photos to one maximum per identity per employee. No test scores or staff probes used for thresholds.",
+  "global": "For each gallery, use the next float above the first disallowed identity maximum at empirical 0.1% calibration risk, bounded below by the original Top-3 floor.",
+  "personal": "At enrollment store max(previous personal threshold, original floor + positive excess of employee 99th percentile over median employee 99th percentile in first 30). Use higher quantile. Freeze reference after initial cohort. No tuning.",
+  "methods": ["fixed","personal","global_max","global_budget","hybrid_max","hybrid_tail"],
+  "hybrid_max": "max(global_budget, previous personal threshold)",
+  "hybrid_tail": "max(global_budget, personal with 99th-percentile adjustment). Primary experimental variant.",
+  "comparison": "Check literal original formula equals global_max. Compare hybrid_tail against global_budget and global_max. Prefer lower random masked FAR, then other outsider groups separately, then higher staff correct acceptance. Retain failures, report wrong staff accepts and original cohort outcomes. Winner only.",
+  "seed": 20261218,
+  "shuffles": 30,
+  "sensitivity": "Shuffle enrollment order 30 times. Same 90 identities and same probes, not independent trials. Stress group mined against original 30. Report all stages, no selecting best order."
+}

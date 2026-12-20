@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "date": "2026-12-07",
+  "seed": 20261207,
+  "status": "preregistered_before_new_test_inference",
+  "primary": "N1 frozen SCRFD native landmarks + ArcFace",
+  "secondary": "R0 HOG + dlib five-point",
+  "n1_cosine_threshold": 0.28562491984807653,
+  "r0_distance_threshold": 0.5039150484024111,
+  "prior_arcface_signature": "a78728babf8b921d78d212714d8709e87dd553e645e882c10ce1c4d9c6b3d79e",
+  "episodes": 5,
+  "identities_per_episode": 50,
+  "employees_per_episode": 30,
+  "outsiders_per_episode": 20,
+  "gallery_images_per_employee": 10,
+  "employee_probes_per_identity": 5,
+  "outsider_probes_per_identity": 15,
+  "exclude_all_prior_reserved_validation_identities": 500,
+  "conditions": [
+    "unmasked",
+    "polygon",
+    "surgical",
+    "n95",
+    "cloth"
+  ],
+  "mask_generation": "One original-image SCRFD localization per source; dlib68 geometry shared across styles; no HOG generation gate. Exact template implementation is frozen before test inference.",
+  "mfr2": {
+    "gallery_images_per_employee": 1,
+    "employees_target": 30,
+    "outsiders_target": 20,
+    "selection": "Seeded metadata-only selection. Staff require unmasked and masked images; outsiders require masked images. If insufficient identities, reduce staff first while retaining 20 outsiders if possible, and report actual counts. No detector-based selection.",
+    "identity_overlap_with_celeba_or_pretraining": "unknown; do not claim cross-dataset identity independence"
+  },
+  "failure_policy": "All selected probes retained; mask-generation failures and detection failures separate; missing enrollment identities remain in denominators.",
+  "no_finetuning": true,
+  "no_threshold_recalibration": true,
+  "uncertainty": "Stratified identity bootstrap, with episodes kept as fixed galleries; synthetic variants of one source are correlated.",
+  "acceptance": "Hashes and splits valid, frozen thresholds/weights verified, all samples accounted, reproducible scores, independent conditions reported. No accuracy target."
+}

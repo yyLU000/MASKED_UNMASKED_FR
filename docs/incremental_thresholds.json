@@ -1,0 +1,8 @@
+{
+  "order": ["fresh", "calibration", "adaptation"],
+  "split": "Random outsider manifest in original seeded order, even zero-based index for enrollment calibration and odd for evaluation. Also use first 10 outsider identities per cohort in manifest order for calibration, remaining 10 for evaluation. Keep all photos of each person together. Stress group separate, originally mined against initial 30.",
+  "views": ["tight","masked"],
+  "score": "Frozen Top-3 mean per identity. Rank raw scores, apply winner threshold only, no second chance. One threshold per employee across both views. Enrollment requires >=3 successful templates.",
+  "rules": "Fixed previous threshold, pooled global and incremental personal. Last two use next float above maximum processed calibration outsider score, never below frozen threshold. Same zero calibration false accept constraint. Persist previous personal thresholds. No tuning on employee probes, holdout or stress cases.",
+  "checks": "Report random and repeated outsider groups separately, staff correct/rejected/wrong including failures. Compare original 30 staff throughout. Historical replay only. Strict 0.1% empirical exploratory, not a guarantee."
+}

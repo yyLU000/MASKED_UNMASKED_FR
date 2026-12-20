@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/deepinsight/insightface",
+  "revision": "3e6486942a1be2da0e5b475fac375ea73264bd21",
+  "source": {
+    "scrfd.py": "python-package/insightface/model_zoo/scrfd.py",
+    "LICENSE": "LICENSE"
+  },
+  "sha256": {
+    "scrfd.py": "64b0b787e4c235ff80c1141614a77f2b2c24c90ba5b920f1bc91fde80cbef9f9",
+    "LICENSE": "8be185bb59633fb66c5ee6ee3fdcbf0894eba65cce88bb442ec9c2f397a9dec0"
+  },
+  "code_license": "MIT; see LICENSE",
+  "weight_usage": "Official pretrained weights: non-commercial research only",
+  "weight_license_source": "https://github.com/deepinsight/insightface/tree/master/python-package#license"
+}
